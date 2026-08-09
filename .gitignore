@@ -1,0 +1,13 @@
+.env*.local
+.env
+node_modules
+.next
+
+# The SQLite database and its write-ahead-log sidecars. The app creates
+# these on first run and `npm run seed` fills them — committing them
+# would ship a stale WAL that fails to open on someone else's machine.
+*.db
+.data/
+
+# TypeScript incremental build cache.
+*.tsbuildinfo

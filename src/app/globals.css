@@ -1,0 +1,826 @@
+@import "tailwindcss";
+
+/* ════════════════════════════════════════════════════════════════
+   NFA DESIGN SYSTEM
+
+   Read off the NoiseFit product surfaces. Five things carry the look,
+   and everything below is in service of them:
+
+     1. A near-black NEUTRAL ground — not blue-black, not grey. The
+        colour in a screen comes from an ambient glow, never from the
+        page background.
+     2. Headlines in a periwinkle→white gradient, heavy and tight.
+        This is the single most recognisable element of the brand.
+     3. Squircle surfaces lit from the top: a subtle vertical gradient
+        plus a brighter hairline on the top edge only, which is what
+        makes a flat dark card read as a physical tile.
+     4. Thick, round-capped rings on a dark inset disc, with the arc
+        glowing in its own colour.
+     5. One ambient hue per screen — blue for daily, gold for streaks,
+        green for progress — bleeding down from the top and gone by
+        the halfway mark.
+   ════════════════════════════════════════════════════════════════ */
+
+:root {
+  /* Ground */
+  --bg: #08090b;
+  --bg-lift: #0d0f13;
+
+  /* Surfaces are gradients, not flat fills — see .panel / .tile */
+  --surface-hi: #23272f;
+  --surface-mid: #16191e;
+  --surface-lo: #101216;
+  --panel: #16191e;
+  --panel-2: #1e222a;
+
+  /* Edges. The top edge is brighter than the rest; that asymmetry is
+     the whole trick behind the tile look. */
+  --line: rgba(255, 255, 255, 0.07);
+  --line-top: rgba(255, 255, 255, 0.14);
+  --line-strong: rgba(255, 255, 255, 0.16);
+
+  /* Type */
+  --text: #f2f5f9;
+  --muted: #8b94a5;
+  --faint: #59606f;
+
+  /* Accents */
+  --accent: #60a5fa;
+  --blue: #2563eb;
+  --sky: #60a5fa;
+  --green: #22c55e;
+  --purple: #8b5cf6;
+  --orange: #f97316;
+  --gold: #fbbf24;
+  --amber: #fbbf24;
+  --red: #ef4444;
+
+  --ring-track: rgba(255, 255, 255, 0.08);
+
+  --r-sm: 10px;
+  --r-md: 16px;
+  --r-lg: 22px;
+  --r-xl: 28px;
+}
+
+html,
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family:
+    -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text",
+    "Inter", "Segoe UI", ui-sans-serif, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  /* A faint vignette so the near-black never looks like a dead void. */
+  background-image: radial-gradient(
+    100% 55% at 50% 0%,
+    rgba(255, 255, 255, 0.028) 0%,
+    transparent 62%
+  );
+  background-attachment: fixed;
+}
+
+/* ── Typography ──────────────────────────────────────────────── */
+
+.display {
+  background: linear-gradient(
+    104deg,
+    #8fa1c6 0%,
+    #b9c6de 28%,
+    #e9eff8 58%,
+    #ffffff 82%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  font-weight: 700;
+  letter-spacing: -0.033em;
+  line-height: 1.04;
+}
+
+.muted {
+  color: var(--muted);
+}
+.faint {
+  color: var(--faint);
+}
+.mono {
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-variant-numeric: tabular-nums;
+}
+.num {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+.eyebrow {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* A hairline rule with the label sitting in it, as on TODAY'S FOCUS. */
+.rule-label {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  font-size: 0.625rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.rule-label::before,
+.rule-label::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.16),
+    transparent
+  );
+}
+
+/* ── Surfaces ────────────────────────────────────────────────── */
+
+.panel {
+  position: relative;
+  border-radius: var(--r-lg);
+  background: linear-gradient(
+    168deg,
+    var(--surface-hi) 0%,
+    var(--surface-mid) 52%,
+    var(--surface-lo) 100%
+  );
+  border: 1px solid var(--line);
+  border-top-color: var(--line-top);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.045),
+    0 18px 36px -24px rgba(0, 0, 0, 0.9);
+}
+
+/* The app-icon squircle from the feature grid. */
+.tile {
+  border-radius: var(--r-xl);
+  background: linear-gradient(
+    155deg,
+    #262b33 0%,
+    #191d23 48%,
+    #101216 100%
+  );
+  border: 1px solid var(--line);
+  border-top-color: var(--line-top);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.05),
+    0 24px 48px -28px rgba(0, 0, 0, 0.95);
+}
+
+.inset {
+  border-radius: var(--r-md);
+  background: rgba(0, 0, 0, 0.28);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+/* ── Ambient glow ────────────────────────────────────────────────
+   One hue per screen, bleeding down from the top and gone by the
+   halfway mark. Fixed so it doesn't travel with the scroll. */
+
+.glow {
+  position: fixed;
+  inset: 0 0 auto 0;
+  height: 62vh;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.85;
+}
+.glow-blue {
+  background: radial-gradient(
+    115% 100% at 50% -12%,
+    #1e429f 0%,
+    #16265c 30%,
+    rgba(10, 14, 22, 0) 68%
+  );
+}
+.glow-gold {
+  background: radial-gradient(
+    115% 100% at 50% -12%,
+    #6b5310 0%,
+    #3a2c07 32%,
+    rgba(14, 12, 6, 0) 68%
+  );
+}
+.glow-green {
+  background: radial-gradient(
+    115% 100% at 50% -12%,
+    #10502f 0%,
+    #0a2c1c 32%,
+    rgba(8, 16, 12, 0) 68%
+  );
+}
+.glow-violet {
+  background: radial-gradient(
+    115% 100% at 50% -12%,
+    #3f2a7a 0%,
+    #241a47 32%,
+    rgba(12, 10, 20, 0) 68%
+  );
+}
+.glow-slate {
+  background: radial-gradient(
+    115% 100% at 50% -12%,
+    #1d232e 0%,
+    #12161d 34%,
+    rgba(8, 9, 11, 0) 68%
+  );
+}
+.above {
+  position: relative;
+  z-index: 1;
+}
+
+/* ── Controls ────────────────────────────────────────────────── */
+
+.cta {
+  border-radius: var(--r-md);
+  background: linear-gradient(180deg, #f4f7fb 0%, #cfd8e6 100%);
+  color: #0b0d11;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  box-shadow: 0 10px 24px -12px rgba(190, 210, 240, 0.55);
+  transition:
+    filter 0.15s ease,
+    transform 0.12s ease;
+}
+.cta:hover {
+  filter: brightness(1.06);
+}
+.cta:active {
+  transform: translateY(1px);
+}
+.cta:disabled {
+  opacity: 0.45;
+  box-shadow: none;
+}
+
+.btn-ghost {
+  border-radius: var(--r-md);
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--line);
+  border-top-color: var(--line-top);
+  color: var(--text);
+  transition: background 0.15s ease;
+}
+.btn-ghost:hover {
+  background: rgba(255, 255, 255, 0.09);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  border-top-color: var(--line-top);
+  background: rgba(255, 255, 255, 0.035);
+  padding: 0.3rem 0.7rem;
+  font-size: 0.75rem;
+  line-height: 1.2;
+}
+
+.field {
+  border-radius: var(--r-md);
+  background: rgba(0, 0, 0, 0.32);
+  border: 1px solid var(--line);
+  color: var(--text);
+  outline: none;
+  transition: border-color 0.15s ease;
+}
+.field:focus {
+  border-color: rgba(96, 165, 250, 0.6);
+}
+.field::placeholder {
+  color: var(--faint);
+}
+
+/* ── Participant shell ───────────────────────────────────────── */
+
+/* Deliberately NOT position:relative. It used to be, which made it the
+   containing block for the page's absolutely-positioned ambient glow —
+   so the glow started below the header instead of filling the screen
+   behind the status bar. Content still paints above the glow via
+   `.above`, which is where that concern belongs. */
+.app-shell {
+  margin: 0 auto;
+  max-width: 30rem;
+  padding: 1.25rem 1.25rem 6.5rem;
+}
+
+.tabbar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 20;
+  background: color-mix(in srgb, var(--bg) 82%, transparent);
+  backdrop-filter: blur(18px) saturate(1.2);
+  border-top: 1px solid var(--line);
+}
+
+/* ── The day grid ────────────────────────────────────────────────
+   Modelled on the streak calendar: a filled marker for a day that
+   counted, a hollow ring for one that didn't. A miss is an empty
+   circle, never a red X — the rule already has spare days in it. */
+
+.day {
+  aspect-ratio: 1;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  font-size: 0.6875rem;
+  font-variant-numeric: tabular-nums;
+  border: 1px solid transparent;
+}
+.day-hit {
+  background: linear-gradient(180deg, #fcd34d 0%, #f59e0b 100%);
+  color: #2a1c00;
+  font-weight: 700;
+  box-shadow: 0 0 14px -2px rgba(251, 191, 36, 0.55);
+}
+/* A streak's flame sits on the dark ground, not on a filled pill —
+   the glyph IS the marker, exactly as in the streak calendar. */
+.day-flame.day-hit {
+  background: transparent;
+  box-shadow: none;
+  filter: drop-shadow(0 0 7px rgba(251, 191, 36, 0.6));
+  font-size: 1rem;
+}
+.day-frozen {
+  background: rgba(96, 165, 250, 0.14);
+  border-color: rgba(96, 165, 250, 0.42);
+  color: var(--sky);
+}
+.day-missed,
+.day-skipped {
+  background: rgba(255, 255, 255, 0.02);
+  border-color: rgba(255, 255, 255, 0.1);
+  color: var(--faint);
+}
+.day-today {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(251, 191, 36, 0.75);
+  color: var(--text);
+  font-weight: 650;
+}
+.day-future {
+  background: rgba(255, 255, 255, 0.015);
+  border-color: rgba(255, 255, 255, 0.07);
+  color: rgba(255, 255, 255, 0.22);
+}
+
+/* The active-week underline from the streak calendar. */
+.week-bar {
+  height: 3px;
+  border-radius: 999px;
+  background: linear-gradient(
+    90deg,
+    rgba(251, 191, 36, 0.15),
+    rgba(251, 191, 36, 0.55)
+  );
+}
+
+/* Floating stat strip with vertical dividers. */
+.stat-strip {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  border-radius: var(--r-lg);
+  background: linear-gradient(168deg, #23272f 0%, #14171c 100%);
+  border: 1px solid var(--line);
+  border-top-color: var(--line-top);
+  box-shadow: 0 24px 48px -26px rgba(0, 0, 0, 0.95);
+}
+.stat-strip > * + * {
+  border-left: 1px solid var(--line);
+}
+
+/* ── Device frame ────────────────────────────────────────────────
+   Inert on a phone; a handset above 900px. See PhoneFrame.tsx. */
+
+.device-status,
+.device-shadow {
+  display: none;
+}
+
+.device-screen {
+  position: relative;
+  min-height: 100vh;
+}
+
+/* ── Explainer rail ──────────────────────────────────────────────
+   Below the breakpoint there are no gutters, so the panels stack
+   under the app instead of beside it. Still reachable, still
+   collapsed — just not pretending to be a margin note. */
+
+.device-stage {
+  display: flex;
+  flex-direction: column;
+}
+.device-stage > .device {
+  order: 0;
+}
+
+.rail {
+  order: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  width: 100%;
+  max-width: 30rem;
+  margin: 1.25rem auto 0;
+  padding: 0 1.25rem;
+}
+
+.rail-button {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  width: 100%;
+  padding: 0.6rem 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: rgba(255, 255, 255, 0.02);
+  color: var(--text);
+  transition:
+    border-color 0.15s ease,
+    background 0.15s ease,
+    transform 0.15s ease;
+}
+.rail-button:hover {
+  transform: translateY(-1px);
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.rail-glyph {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  font-family: var(--font-mono, ui-monospace), monospace;
+  font-size: 12px;
+  font-style: italic;
+  line-height: 1;
+}
+
+.rail-panel {
+  max-height: 70vh;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+/* The console variant. No gutters to sit in, so the buttons run along
+   the top and the panel opens above the numbers it explains. */
+.explainer-strip {
+  margin-bottom: 1.25rem;
+}
+.explainer-strip .rail-button {
+  width: auto;
+}
+.explainer-strip .rail-panel {
+  max-height: none;
+}
+
+@media (min-width: 1180px) {
+  /* Only above this does the room actually have gutters worth using.
+     Between 900 and 1180 the phone is framed but the sides are too
+     narrow for prose, so the rails stay stacked underneath. */
+  .device-stage {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: start;
+    gap: 1.5rem;
+    width: 100%;
+    max-width: 1500px;
+  }
+  /* `order` is what stacks the rails under the app on a narrow screen,
+     and it has to be undone here — order participates in GRID
+     auto-placement too, so an ordered item with an explicit column but
+     an auto row lands on the next row instead of beside the phone.
+     Every item is pinned to row 1 as well, so the placement is stated
+     rather than inferred. */
+  .device-stage > .device,
+  .rail {
+    order: 0;
+    grid-row: 1;
+  }
+  .device-stage > .device {
+    grid-column: 2;
+  }
+  .rail {
+    width: min(23rem, 100%);
+    max-width: none;
+    margin: 0;
+    padding: 0;
+  }
+  .rail-left {
+    grid-column: 1;
+    justify-self: end;
+  }
+  .rail-right {
+    grid-column: 3;
+    justify-self: start;
+  }
+}
+
+@media (min-width: 900px) {
+  body:has(.device) {
+    display: grid;
+    place-items: center;
+    min-height: 100vh;
+    padding: 2.5rem 1rem;
+    /* The room the phone is sitting in, rather than a black void. */
+    background-image: radial-gradient(
+      70% 55% at 50% 0%,
+      rgba(255, 255, 255, 0.05) 0%,
+      transparent 65%
+    );
+  }
+
+  .device {
+    position: relative;
+    width: 412px;
+    height: min(860px, calc(100vh - 5rem));
+    padding: 11px;
+    border-radius: 59px;
+    /* Brushed metal rail: light on the top-left edge, dark underneath. */
+    background: linear-gradient(
+      145deg,
+      #9ba1a9 0%,
+      #4a4f57 22%,
+      #2b2f36 55%,
+      #6f757e 88%,
+      #3a3e45 100%
+    );
+    box-shadow:
+      0 2px 3px rgba(255, 255, 255, 0.22) inset,
+      0 -2px 3px rgba(0, 0, 0, 0.55) inset,
+      0 50px 90px -30px rgba(0, 0, 0, 0.95),
+      0 0 0 1px rgba(0, 0, 0, 0.7);
+  }
+
+  /* Side rails. Dark and thin — on a real handset these read as a
+     seam in the metal, not as tabs stuck to the outside. */
+  .device::before,
+  .device::after {
+    content: "";
+    position: absolute;
+    width: 2px;
+    border-radius: 1px;
+    background: linear-gradient(180deg, #4b5058, #24272c);
+  }
+  .device::before {
+    left: -2px;
+    top: 150px;
+    height: 84px; /* volume up + down, as one seam */
+    box-shadow: 0 104px 0 0 #33373d;
+  }
+  .device::after {
+    right: -2px;
+    top: 196px;
+    height: 108px; /* side button */
+  }
+
+  .device-screen {
+    height: 100%;
+    min-height: 0;
+    border-radius: 48px;
+    overflow: hidden;
+    background: var(--bg);
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.9);
+  }
+
+  /* The screen scrolls, not the document — the thing that makes it
+     read as an app rather than as a narrow web page. */
+  .device-scroll {
+    height: 100%;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
+    padding-top: 52px; /* clears the status bar */
+  }
+  .device-scroll::-webkit-scrollbar {
+    display: none;
+  }
+
+  .device-status {
+    position: absolute;
+    z-index: 30;
+    top: 0;
+    left: 0;
+    right: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 52px;
+    padding: 0 2rem 0 2.2rem;
+    color: var(--text);
+    pointer-events: none;
+  }
+  .device-time {
+    font-size: 0.9rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+  .device-icons {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  /* The dynamic island. */
+  .device-status::after {
+    content: "";
+    position: absolute;
+    top: 11px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 108px;
+    height: 30px;
+    border-radius: 999px;
+    background: #000;
+  }
+
+  /* Both were pinned to the viewport; inside a handset they belong to
+     the screen. */
+  .tabbar {
+    position: absolute;
+  }
+  .glow {
+    position: absolute;
+    height: 420px;
+  }
+
+  .app-shell {
+    max-width: none;
+    padding-bottom: 5.5rem;
+  }
+}
+
+/* ── Operator console ────────────────────────────────────────── */
+
+.ops-shell {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: 244px minmax(0, 1fr);
+  min-height: 100vh;
+}
+
+.ops-side {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  overflow-y: auto;
+  padding: 1.25rem 0.75rem;
+  border-right: 1px solid var(--line);
+  background: linear-gradient(
+    180deg,
+    rgba(30, 34, 42, 0.55) 0%,
+    rgba(13, 15, 19, 0.55) 100%
+  );
+  backdrop-filter: blur(8px);
+}
+
+.ops-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.9rem 1.75rem;
+  border-bottom: 1px solid var(--line);
+  background: color-mix(in srgb, var(--bg) 78%, transparent);
+  backdrop-filter: blur(18px) saturate(1.2);
+}
+
+.ops-body {
+  padding: 1.75rem;
+  max-width: 86rem;
+}
+
+.nav-group {
+  margin-top: 1.15rem;
+  padding: 0 0.6rem 0.4rem;
+  font-size: 0.625rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+
+.nav-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  border-radius: var(--r-sm);
+  padding: 0.5rem 0.6rem;
+  font-size: 0.8125rem;
+  color: var(--muted);
+  transition:
+    background 0.13s ease,
+    color 0.13s ease;
+}
+.nav-item:hover {
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text);
+}
+.nav-item[data-active="true"] {
+  background: linear-gradient(
+    90deg,
+    rgba(96, 165, 250, 0.16),
+    rgba(96, 165, 250, 0.03)
+  );
+  color: var(--text);
+  font-weight: 550;
+}
+.nav-item[data-active="true"]::before {
+  content: "";
+  position: absolute;
+  left: -0.75rem;
+  top: 0.35rem;
+  bottom: 0.35rem;
+  width: 2px;
+  border-radius: 0 2px 2px 0;
+  background: var(--sky);
+  box-shadow: 0 0 10px rgba(96, 165, 250, 0.8);
+}
+
+.nav-badge {
+  margin-left: auto;
+  border-radius: 999px;
+  padding: 0.05rem 0.42rem;
+  font-size: 0.625rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.table-row:hover {
+  background: rgba(255, 255, 255, 0.028);
+}
+
+@media (max-width: 1023px) {
+  .ops-shell {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ops-side {
+    position: static;
+    height: auto;
+    flex-direction: row;
+    align-items: center;
+    overflow-x: auto;
+    border-right: none;
+    border-bottom: 1px solid var(--line);
+    padding: 0.6rem 0.75rem;
+  }
+  .nav-group {
+    display: none;
+  }
+  .nav-item {
+    white-space: nowrap;
+  }
+  .nav-item[data-active="true"]::before {
+    display: none;
+  }
+  .ops-body {
+    padding: 1.25rem;
+  }
+}
+
+input[type="number"] {
+  -moz-appearance: textfield;
+}
+input[type="number"]::-webkit-outer-spin-button,
+input[type="number"]::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+::selection {
+  background: rgba(96, 165, 250, 0.3);
+}

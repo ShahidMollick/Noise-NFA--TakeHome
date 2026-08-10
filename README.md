@@ -14,7 +14,31 @@ npm run seed     # builds 6 weeks of slates across 4 cities + simulates ~2,700 j
 npm run dev      # http://localhost:3000
 ```
 
-**It runs with no API key.** The generator has a deterministic composer that
+**It runs with no API key.**
+
+### Deploying it
+
+The app stores everything in a local SQLite file, which a serverless host
+cannot provide: the deployment bundle is read-only, and SQLite needs to write
+two sidecar files next to the database even to open one.
+
+So a pre-seeded snapshot is committed at `seed/challenges.seed.db`, and on any
+host where the working directory isn't writable the app copies it into the
+system temp directory and works there. Regenerate it after re-seeding:
+
+```bash
+npm run seed
+npm run seed:snapshot
+```
+
+**The honest limitation:** temp storage belongs to a single serverless
+instance. A join made on a hosted demo survives as long as that instance does,
+and a fresh instance starts again from the snapshot. The operator console
+always has the full simulated funnel to read, because that lives in the
+snapshot. Run it locally if you want joins to persist.
+
+Making that survive properly needs a hosted database, which is a lot of
+machinery — and an account to sign up for — to demonstrate a decision rule. The generator has a deterministic composer that
 requires no network, no key and no budget, so you can clone this and see a
 working, safe, varied slate on the first run.
 

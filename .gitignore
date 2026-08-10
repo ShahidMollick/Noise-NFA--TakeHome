@@ -9,5 +9,11 @@ node_modules
 *.db
 .data/
 
+# ...except the pre-seeded copy the deployment boots from. A
+# serverless instance has a read-only working directory and no way to
+# run the seed script, so this file is what stops the hosted demo
+# coming up with empty tables. Rebuild it with `npm run seed:snapshot`.
+!seed/*.db
+
 # TypeScript incremental build cache.
 *.tsbuildinfo

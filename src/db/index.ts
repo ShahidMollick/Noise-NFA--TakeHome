@@ -1,5 +1,6 @@
 import Database from "better-sqlite3";
-import { existsSync, mkdirSync } from "node:fs";
+import { accessSync, constants, copyFileSync, existsSync, mkdirSync } from "node:fs";
+import { tmpdir } from "node:os";
 import path from "node:path";
 
 /* SQLite on disk. Everything the operator screen shows is derived
@@ -8,15 +9,73 @@ import path from "node:path";
    "healthy" is a product judgment that will change, and changing it
    should be a code edit, not a data migration. */
 
-const DB_DIR = path.join(process.cwd(), ".data");
-const DB_PATH = path.join(DB_DIR, "challenges.db");
+/* ════════════════════════════════════════════════════════════════
+   WHERE THE DATABASE FILE LIVES
+
+   Locally: `.data/challenges.db`, created on demand and filled by
+   `npm run seed`.
+
+   On a serverless host (Vercel and friends) that path does not work,
+   for two separate reasons that both had to be fixed:
+
+   1. The deployment bundle is READ-ONLY. Creating `.data/` throws
+      EROFS, and SQLite in WAL mode needs to write two sidecar files
+      next to the database even to be opened for reading. Every route
+      here touches the database — the very first screen calls
+      dataProvenance() — so this took down the whole app rather than
+      one page.
+
+   2. There would be nothing in it anyway. The seeded database is
+      ignored by git (it's 8MB of simulated data), so a deployment
+      would boot with empty tables: no challenges to browse and an
+      operator console with nothing to judge.
+
+   So: a pre-seeded copy is committed at `seed/challenges.seed.db`,
+   and on a host where the working directory isn't writable we copy
+   it into the system temp directory and work there.
+
+   The honest limitation: /tmp belongs to one serverless instance.
+   A join made on the deployed demo lives as long as that instance
+   does, and a new instance starts again from the seeded copy. For a
+   prototype whose point is the framework, that's the right trade —
+   the alternative is a hosted database and an account to sign up for,
+   which is a lot of machinery to demonstrate a decision rule. Running
+   it locally gives you real persistence.
+   ════════════════════════════════════════════════════════════════ */
+
+const SEED_PATH = path.join(process.cwd(), "seed", "challenges.seed.db");
+
+function resolveDbPath(): string {
+  const localDir = path.join(process.cwd(), ".data");
+  try {
+    if (!existsSync(localDir)) mkdirSync(localDir, { recursive: true });
+    // Probing for write access rather than sniffing for a hosting
+    // provider's environment variable — the thing that actually
+    // matters is whether we can write, and that check is true
+    // wherever it's true.
+    accessSync(localDir, constants.W_OK);
+    return path.join(localDir, "challenges.db");
+  } catch {
+    const tmp = path.join(tmpdir(), "nfa-challenges");
+    if (!existsSync(tmp)) mkdirSync(tmp, { recursive: true });
+    return path.join(tmp, "challenges.db");
+  }
+}
 
 let _db: Database.Database | null = null;
 
 export function db(): Database.Database {
   if (_db) return _db;
-  if (!existsSync(DB_DIR)) mkdirSync(DB_DIR, { recursive: true });
-  const d = new Database(DB_PATH);
+
+  const dbPath = resolveDbPath();
+
+  /* First boot on a fresh instance: lay down the seeded copy so the
+     app opens with a populated funnel instead of empty tables. */
+  if (!existsSync(dbPath) && existsSync(SEED_PATH)) {
+    copyFileSync(SEED_PATH, dbPath);
+  }
+
+  const d = new Database(dbPath);
   d.pragma("journal_mode = WAL");
   migrate(d);
   _db = d;

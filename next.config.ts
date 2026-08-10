@@ -9,6 +9,16 @@ const nextConfig: NextConfig = {
      the Next config, and a relative value here silently breaks page
      collection at build time with "Cannot find module for page". */
   outputFileTracingRoot: path.resolve(process.cwd()),
+
+  /* The seeded database has to travel with the deployment, and Next
+     cannot work that out on its own: it traces files it can see being
+     imported, and this one is opened at runtime through a path built
+     with path.join(). Without this line the build succeeds, the
+     deployment boots, and every screen is empty — which is a worse
+     failure than a crash because it looks like the app working. */
+  outputFileTracingIncludes: {
+    "/**": ["./seed/challenges.seed.db"],
+  },
 };
 
 export default nextConfig;
